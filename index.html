@@ -16,6 +16,7 @@ main{padding:14px 16px}.c{background:var(--cd);border:1px solid var(--ln);border
 .av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#DCE8F2;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g);flex:none}
 .bg{background:var(--rd);color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;margin-right:3px}
 select{flex:1;min-width:110px;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;font:14px Cairo,sans-serif;background:#fff;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.num{font-size:26px;font-weight:700;color:var(--g);line-height:1.2}
 td,th{padding:6px;border-bottom:1px solid var(--ln);text-align:right}
 @media print{nav,.lo,.b,#toast,body::before{display:none!important}body{padding-bottom:0}}
 input,textarea{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;margin-bottom:8px;font:15px Cairo,sans-serif;background:#fff;color:var(--ink)}
@@ -40,8 +41,8 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const lastFri=(d=new Date())=>add(d,-((d.getDay()+2)%7));
 const arD=d=>d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TABS=[['att','الحضور'],['kids','الأولاد'],['pat','الطلايع'],['vis','الافتقاد'],['nt','التنبيهات']];
-const S={tab:'att',view:null,form:{},q:'',date:lastFri(),kids:[],patrols:[],chants:[],bt:[],kb:[],att:{},attRows:[],vis:{},people:{},prof:[],pts:[],vh:[],nt:[],ntr:[],ntp:[],cfg:{},kp:[],flt:{},rp:'m'};
+const TABS=[['home','الرئيسية'],['att','الحضور'],['kids','الأولاد'],['pat','الطلايع'],['vis','الافتقاد'],['nt','التنبيهات']];
+const S={tab:'home',view:null,form:{},q:'',date:lastFri(),kids:[],patrols:[],chants:[],bt:[],kb:[],att:{},attRows:[],vis:{},people:{},prof:[],pts:[],vh:[],nt:[],ntr:[],ntp:[],cfg:{},kp:[],flt:{},rp:'m'};
 let me=null,admin=false,ready=false;
 const ym=()=>fmt(new Date()).slice(0,7);
 // دورة الافتقاد: من الجمعة 12 ص لحد الأربع 9 م، وبعدها مقفولة لحد الجمعة الجاية
@@ -54,7 +55,7 @@ const av=k=>k.photo?`<img class="av" src="${k.photo}" alt="">`:`<div class="av">
 // عدد الجمعات المتتالية اللي الولد غايبها (آخر الجمعات المسجلة له)
 const streak=k=>{let n=0;for(const d of [...new Set(S.attRows.map(r=>r.day))].sort().reverse()){const p=S.att[d+'_'+k.id];if(p===true)break;if(p===false)n++}return n};
 const mineKids=()=>kidsA().filter(k=>k.servant_id===me.id||(admin&&!k.servant_id));
-const warn=()=>{if(!ready||closed())return'';const ms=deadline()-new Date();if(ms>864e5)return'';const my=mineKids().filter(k=>!S.vis[k.id]);if(!my.length)return'';return `<div class="c" style="margin:10px 16px 0;border-color:var(--rd)"><b style="color:var(--rd)">فاضل حوالي ${Math.max(1,Math.ceil(ms/36e5))} ساعة على قفل الافتقاد</b><small>لسه عندك ${my.length} أولاد ماتفتقدوش</small></div>`};
+const warn=()=>{if(!ready||closed()||(S.tab==='home'&&!S.view))return'';const ms=deadline()-new Date();if(ms>864e5)return'';const my=mineKids().filter(k=>!S.vis[k.id]);if(!my.length)return'';return `<div class="c" style="margin:10px 16px 0;border-color:var(--rd)"><b style="color:var(--rd)">فاضل حوالي ${Math.max(1,Math.ceil(ms/36e5))} ساعة على قفل الافتقاد</b><small>لسه عندك ${my.length} أولاد ماتفتقدوش</small></div>`};
 const B=(l,a,k='',x='')=>`<button class="b ${k}" data-a="${a}" ${x}>${l}</button>`;
 const T=(l,on,a,x='')=>`<span class="t${on?' on':''}"${a?` data-a="${a}" ${x}`:''}>${esc(l)}</span>`;
 const H=(t,s)=>`<header><img class="lg" src="${LOGO}" alt=""><div><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div>${me?'<button class="lo" data-a="acct">حسابي</button><button class="lo" data-a="out">خروج</button>':''}</header>${S.dirty&&admin&&ready?`<div class="c r" style="margin:10px 16px 0"><div class="f"><b>اتغيرت بيانات</b><small>نزّل نسخة Excel محدّثة</small></div>${B('تنزيل','xl','au')}</div>`:''}${warn()}${pinBar()}`;
@@ -69,7 +70,7 @@ const ntLive=n=>!n.expires_at||new Date(n.expires_at)>new Date();
 const unreadNt=()=>me?S.nt.filter(n=>ntLive(n)&&!S.ntr.some(r=>r.notice_id===n.id&&r.user_id===me.id)).length:0;
 const visPending=()=>{if(!ready||closed())return 0;const ms=deadline()-new Date();return ms>864e5?0:mineKids().filter(k=>!S.vis[k.id]).length};
 const bdg=k=>{const n=k==='nt'?unreadNt():k==='vis'?visPending():0;return n?`<span class="bg">${n}</span>`:''};
-const pinBar=()=>{if(!ready||(S.tab==='nt'&&!S.view))return'';return S.nt.filter(n=>n.pinned&&ntLive(n)).slice(0,2).map(n=>`<div class="c r" style="margin:10px 16px 0;border-color:var(--rd)"><div class="f"><b style="color:var(--rd)">${esc(n.title)}</b><small>${esc((n.body||'').slice(0,90))}</small></div>${B('فتح','tab','','data-t="nt"')}</div>`).join('')};
+const pinBar=()=>{if(!ready||((S.tab==='nt'||S.tab==='home')&&!S.view))return'';return S.nt.filter(n=>n.pinned&&ntLive(n)).slice(0,2).map(n=>`<div class="c r" style="margin:10px 16px 0;border-color:var(--rd)"><div class="f"><b style="color:var(--rd)">${esc(n.title)}</b><small>${esc((n.body||'').slice(0,90))}</small></div>${B('فتح','tab','','data-t="nt"')}</div>`).join('')};
 const dtAr=d=>new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
 const toLocalIn=d=>{if(!d)return'';const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
 const b64u=t=>{const r=atob((t+'='.repeat((4-t.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -152,6 +153,15 @@ if(!admin)return H('افتقاد أولادي',stat())+`<main>${alH}${mine}</mai
 const gs=[...Object.entries(S.people).map(([id,n])=>({id,n})),{id:'',n:'بدون خادم'}].map(g=>({...g,ks:ks.filter(k=>(k.servant_id||'')===g.id)})).filter(g=>g.ks.length),dn=ks.filter(v).length;
 return H('متابعة الافتقاد',stat())+`<main>${alH}${mine}<b style="display:block;margin:16px 0 8px">متابعة كل الخدام</b><div class="c"><b>تم افتقاد ${dn} من ${ks.length}</b><small>${ks.length-dn} أولاد لسه محدش افتقدهم</small></div>${(()=>{const pend=gs.filter(g=>g.id&&g.ks.some(k=>!v(k)));if(!pend.length)return'';const msg='تذكير الافتقاد (بيتقفل الأربع ٩ مساءً):\n'+pend.map(g=>g.n+': '+g.ks.filter(k=>!v(k)).length+' أولاد').join('\n');return `<a class="b w" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-bottom:10px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">ذكّر الكل في جروب واتساب</a>`})()}${gs.map(g=>{const d=g.ks.filter(v),l=g.ks.filter(k=>!v(k));return `<div class="c"><div class="r"><div class="f"><b>${esc(g.n)}</b><small>افتقد ${d.length} من ${g.ks.length}</small></div>${l.length&&closed()?'<span class="t red">'+l.length+' لم يُفتقدوا</span>':T(l.length?l.length+' باقي':'تم',!l.length)}</div>${d.length?`<small style="margin-top:8px">افتقدهم: ${d.map(k=>esc(k.name)+' ('+esc(nm(v(k).servant_id))+')').join('، ')}</small>`:''}${l.length?`<small style="margin-top:6px;color:var(--rd)">لم يُفتقدوا: ${l.map(k=>esc(k.name)).join('، ')}</small>`:''}${l.length&&g.id?remBtn(g,l):''}</div>`}).join('')}</main>`}
 
+function homeV(){const my=mineKids(),done=my.filter(k=>S.vis[k.id]).length,all=kidsA(),dn=all.filter(k=>S.vis[k.id]).length,ms=deadline()-new Date(),cl=closed(),
+left=cl?'الافتقاد مقفول':ms<=2*864e5?'فاضل '+Math.max(1,Math.ceil(ms/36e5))+' ساعة':'فاضل '+Math.ceil(ms/864e5)+' أيام',
+days=[...new Set(S.attRows.map(r=>r.day))].sort(),last=days[days.length-1],lr=S.attRows.filter(r=>r.day===last),pc=lr.length?Math.round(100*lr.filter(r=>r.present).length/lr.length)+'%':'—',
+nn=S.nt.filter(ntLive).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))),n=S.nt.find(x=>x.pinned&&ntLive(x))||nn.find(x=>!S.ntr.some(r=>r.notice_id===x.id&&r.user_id===me.id)),
+st=(v,l)=>`<div class="c" style="margin:0"><div class="num">${v}</div><small>${l}</small></div>`;
+return H('أهلاً يا '+esc((S.people[me.id]||me.name||'').split(' ')[0]),arD(new Date()))+`<main><div class="c" style="background:var(--g);color:#fff;border:0;border-radius:18px;padding:16px"><div style="font-size:12px;color:#CFE6F5">افتقاد الأسبوع</div><div style="font-size:30px;font-weight:700;line-height:1.3">${left}</div><div style="font-size:12px;color:#CFE6F5">${cl?'يفتح تاني الجمعة':'بيتقفل الأربع ٩ مساءً'} · افتقدت ${done} من ${my.length}${admin?' · الكل '+dn+' من '+all.length:''}</div><div style="height:10px;border-radius:5px;background:#2F4F80;margin:10px 0 12px"><div style="height:10px;border-radius:5px;background:var(--au);width:${my.length?Math.round(100*done/my.length):0}%"></div></div>${B('كمّل الافتقاد','tab','au w','data-t="vis"')}</div>
+<div class="g2" style="margin-bottom:10px">${st(pc,'حضور آخر جمعة')}${st(all.length,'ولد في الخدمة')}${st(all.filter(k=>streak(k)>=2).length,'غياب متكرر')}${st(bdays().length,'أعياد ميلاد الأسبوع')}</div>
+<div class="c"${n&&n.pinned?' style="border-color:var(--rd)"':''}>${n?`<b${n.pinned?' style="color:var(--rd)"':''}>${n.pinned?'تنبيه مهم · ':''}${esc(n.title)}</b><small>${esc((n.body||'').slice(0,90))}</small><div style="margin-top:8px">${B('فتح التنبيهات','tab','f','data-t="nt"')}</div>`:'<b>مفيش تنبيهات جديدة</b>'}</div>
+<div class="r">${B('تسجيل الحضور','tab','ok f','data-t="att"')}${B('إضافة ولد','add','f')}</div></main>`}
 function ntV(){const total=S.prof.length,list=S.nt.filter(n=>admin||ntLive(n)).sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));
 return H('تنبيهات الخدمة','إعلانات ومواعيد ومطلوب من الخدام')+`<main>${admin?B('+ تنبيه جديد','ntnew','au w','style="margin-bottom:10px"'):''}${list.map(n=>ntCard(n,total)).join('')||em('مفيش تنبيهات لسه.')}</main>`}
 function ntCard(n,total){const exp=!ntLive(n),mine=S.ntp.find(r=>r.notice_id===n.id&&r.user_id===me.id),rd=S.ntr.filter(r=>r.notice_id===n.id),rp=S.ntp.filter(r=>r.notice_id===n.id),nmOf=id=>esc(nm(id)),
@@ -171,7 +181,7 @@ async function markRead(){const un=S.nt.filter(n=>ntLive(n)&&!S.ntr.some(r=>r.no
 
 function render(){const v=S.view,had=document.activeElement&&document.activeElement.id==='q';
 if(!ready){$('#app').innerHTML=me===null&&S.loaded?loginV():$('#app').innerHTML;$('#nav').innerHTML='';return}
-$('#app').innerHTML=v?.t==='kid'?kidV(v.id):v?.t==='form'?formV():v?.t==='patrol'?patrolV(v.id):v?.t==='acct'?acctV():v?.t==='staff'?staffV():v?.t==='report'?repV():v?.t==='audit'?auditV():v?.t==='ntf'?ntF():v?.t==='imp'?impV():{att:attV,kids:kidsV,pat:patV,vis:visV,nt:ntV}[S.tab]();
+$('#app').innerHTML=v?.t==='kid'?kidV(v.id):v?.t==='form'?formV():v?.t==='patrol'?patrolV(v.id):v?.t==='acct'?acctV():v?.t==='staff'?staffV():v?.t==='report'?repV():v?.t==='audit'?auditV():v?.t==='ntf'?ntF():v?.t==='imp'?impV():{att:attV,kids:kidsV,pat:patV,vis:visV,nt:ntV,home:homeV}[S.tab]();
 $('#nav').innerHTML=TABS.map(([k,l])=>`<div class="${S.tab===k?'on':''}" data-a="tab" data-t="${k}"><i></i>${l}${bdg(k)}</div>`).join('');
 if(had){const i=$('#q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 
