@@ -44,7 +44,7 @@ const lastFri=(d=new Date())=>add(d,-((d.getDay()+2)%7));
 const arD=d=>d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=[['home','الرئيسية'],['att','الحضور'],['kids','الأولاد'],['pat','الطلايع'],['vis','الافتقاد'],['nt','التنبيهات']];
-const S={tab:'home',view:null,form:{},q:'',date:lastFri(),kids:[],patrols:[],chants:[],bt:[],kb:[],att:{},attRows:[],vis:{},people:{},prof:[],pts:[],vh:[],nt:[],ntr:[],ntp:[],cfg:{},kp:[],flt:{},rp:'m',fr:[],fi:[],nsub:'n',act:[],psubs:[],aw:0,af:''};
+const S={tab:'home',view:null,form:{},q:'',date:lastFri(),kids:[],patrols:[],chants:[],bt:[],kb:[],att:{},attRows:[],vis:{},people:{},prof:[],pts:[],vh:[],nt:[],ntr:[],ntp:[],cfg:{},kp:[],flt:{},rp:'m',fr:[],fi:[],nsub:'n',act:[],psubs:[],aw:0,af:'',hist:[]};
 let me=null,admin=false,ready=false;
 const ym=()=>fmt(new Date()).slice(0,7);
 // دورة الافتقاد: من الجمعة 12 ص لحد الأربع 9 م، وبعدها مقفولة لحد الجمعة الجاية
@@ -60,7 +60,7 @@ const mineKids=()=>kidsA().filter(k=>k.servant_id===me.id||(admin&&!k.servant_id
 const warn=()=>{if(!ready||closed()||(S.tab==='home'&&!S.view))return'';const ms=deadline()-new Date();if(ms>864e5)return'';const my=mineKids().filter(k=>!S.vis[k.id]);if(!my.length)return'';return `<div class="c" style="margin:10px 16px 0;border-color:var(--rd)"><b style="color:var(--rd)">فاضل حوالي ${Math.max(1,Math.ceil(ms/36e5))} ساعة على قفل الافتقاد</b><small>لسه عندك ${my.length} أولاد ماتفتقدوش</small></div>`};
 const B=(l,a,k='',x='')=>`<button class="b ${k}" data-a="${a}" ${x}>${l}</button>`;
 const T=(l,on,a,x='')=>`<span class="t${on?' on':''}"${a?` data-a="${a}" ${x}`:''}>${esc(l)}</span>`;
-const H=(t,s)=>`<header><img class="lg" src="${LOGO}" alt=""><div><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div>${me?'<button class="lo" data-a="acct">حسابي</button><button class="lo" data-a="out">خروج</button>':''}</header>${S.dirty&&admin&&ready?`<div class="c r" style="margin:10px 16px 0"><div class="f"><b>اتغيرت بيانات</b><small>نزّل نسخة Excel محدّثة</small></div>${B('تنزيل','xl','au')}</div>`:''}${warn()}${pinBar()}`;
+const H=(t,s)=>`<header><img class="lg" src="${LOGO}" alt=""><div><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div>${me?'<button class="lo" data-a="acct">حسابي</button><button class="lo" data-a="out">خروج</button>':''}</header>${backBar()}${S.dirty&&admin&&ready?`<div class="c r" style="margin:10px 16px 0"><div class="f"><b>اتغيرت بيانات</b><small>نزّل نسخة Excel محدّثة</small></div>${B('تنزيل','xl','au')}</div>`:''}${warn()}${pinBar()}`;
 const pcMap=()=>{const from=fmt(add(new Date(),-90)),m={};S.attRows.forEach(r=>{if(r.day>=from){const x=m[r.kid_id]||(m[r.kid_id]={n:0,p:0});x.n++;if(r.present)x.p++}});return m};
 const pcTag=(k,m)=>{const x=m[k.id];if(!x)return'';const p=Math.round(100*x.p/x.n);return `<span class="t${p<50?' red':p>=75?' on':''}">${p}%</span>`};
 const sn=t=>String(t??'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim();
@@ -189,7 +189,7 @@ return H('أهلاً يا '+esc((S.people[me.id]||me.name||'').split(' ')[0]),ar
 <div class="g2" style="margin-bottom:10px">${st(pc,'حضور آخر جمعة')}${st(all.length,'ولد في الخدمة')}${st(all.filter(k=>streak(k)>=2).length,'غياب متكرر')}${st(bdays().length,'أعياد ميلاد الأسبوع')}</div>
 ${frHome()}<div class="c"${n&&n.pinned?' style="border-color:var(--rd)"':''}>${n?`<b${n.pinned?' style="color:var(--rd)"':''}>${n.pinned?'تنبيه مهم · ':''}${esc(n.title)}</b><small>${esc((n.body||'').slice(0,90))}</small><div style="margin-top:8px">${B('فتح التنبيهات','tab','f','data-t="nt"')}</div>`:'<b>مفيش تنبيهات جديدة</b>'}</div>
 <div class="r">${B(can('att')?'تسجيل الحضور':'عرض الحضور','tab','ok f','data-t="att"')}${can('add')?B('إضافة ولد','add','f'):''}</div></main>`}
-const FK=['الصلاة','الاستقبال','الصيحات','الدرس الروحي','الألعاب','الدرس الكشفي','إضافات','الصلاة الختامية','الدرس الثقافي'];
+const FK=['الصلاة','الاستقبال','تحية العلم','الصيحات','الدرس الروحي','الألعاب','الدرس الكشفي','إضافات','الصلاة الختامية','الدرس الثقافي'];
 const ST={planned:'لسه',done:'اتعمل',postponed:'اتأجل',cancelled:'اتلغى'};
 const stTag=x=>x==='done'?'<span class="t on">اتعمل</span>':x==='postponed'?'<span class="t" style="background:#FDF0D2;border-color:#C8963E;color:#5a3d00">اتأجل</span>':x==='cancelled'?'<span class="t red">اتلغى</span>':'<span class="t">لسه</span>';
 const tm=t=>{if(!t)return'';const[h,m]=String(t).split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')};
@@ -363,7 +363,8 @@ savename:W(async d=>{const n=(S.form['sn_'+d.id]??S.people[d.id]??'').trim();if(
 togrole:W(async d=>{const p=S.prof.find(x=>x.id===d.id);await q(sb.from('profiles').update({role:p.role==='admin'?'servant':'admin'}).eq('id',d.id))}),
 addpts:W(async d=>{const v=prompt('عدد النقاط (اكتب رقم سالب للخصم)');if(v===null)return;const n=parseInt(v.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)),10);if(!n)throw{message:'اكتب رقم صحيح'};const r=prompt('السبب (اختياري)');await q(sb.from('points').insert({patrol_id:d.p,pts:n,reason:(r||'').trim()||null}))}),
 delpts:W(d=>q(sb.from('points').delete().eq('id',d.id))),
-autobk:()=>{try{localStorage.setItem('ab',auto()?'0':'1')}catch(e){}},tab:d=>{S.tab=d.t;S.view=null;S.ret=null;S.form={};S.q='';if(d.t==='nt')markRead()},dd:d=>{S.date=add(S.date,+d.n)},open:d=>{S.view={t:'kid',id:d.k}},back:()=>{S.view=S.ret||null;S.ret=null},
+autobk:()=>{try{localStorage.setItem('ab',auto()?'0':'1')}catch(e){}},tab:d=>{S.tab=d.t;S.view=null;S.ret=null;S.form={};S.q='';if(d.t==='nt')markRead()},dd:d=>{S.date=add(S.date,+d.n)},open:d=>{S.view={t:'kid',id:d.k}},back:()=>{if(S.hist.length)A.goback();else{S.view=S.ret||null;S.ret=null}},
+goback:()=>{const n=S.hist.length;if(!n)return;history.back();setTimeout(()=>{if(S.hist.length===n){goBackState();render()}},250)},
 cancel:()=>{S.view=S.form.id&&S.form.name!==undefined?{t:'kid',id:S.form.id}:null;S.form={}},add:()=>{S.form={servant:me.id};S.view={t:'form'}},
 edit:d=>{const k=S.kids.find(x=>x.id===d.k);S.form={id:k.id,code:k.code||'',name:k.name,bd:k.birth_date||'',age:k.age||'',yr:k.school_year||'',addr:k.address||'',phone:k.phone||'',gn:k.guardian_name||'',gp:k.guardian_phone||'',conf:k.confession_father||'',photo:k.photo||'',scarf:!!k.has_scarf,patrol:k.patrol_id||'',servant:k.servant_id||'',badges:bOf(k)};S.view={t:'form'}},
 pick:d=>{S.form[d.f]=S.form[d.f]===d.v?'':d.v},scarf:()=>{S.form.scarf=!S.form.scarf},fbadge:d=>{const a=S.form.badges||[];S.form.badges=a.includes(d.b)?a.filter(x=>x!==d.b):[...a,d.b]},
@@ -384,12 +385,21 @@ addbadge:W(async()=>{const n=(S.form.bn||'').trim();if(n){await q(sb.from('badge
 chsave:W(async()=>{const f=S.form;if(!f.t?.trim())throw{message:'اكتب اسم الصيحة'};const row={title:f.t.trim(),body:f.b||''};await q(f.id?sb.from('chants').update(row).eq('id',f.id):sb.from('chants').insert(row));S.form={};S.view=null}),
 chdelq:W(async d=>{if(confirm('مسح الصيحة؟'))await q(sb.from('chants').delete().eq('id',d.c))}),chdel:W(async()=>{if(confirm('حذف الصيحة؟')){await q(sb.from('chants').delete().eq('id',S.form.id));S.form={};S.view=null}})};
 
+const NAVA=new Set(['tab','open','kidfrom','popen','nsub','nsubgo','fgo','gotoprog','acct','staff','report','audit','act','anot','add','edit','ntnew','ntedit','pedit','peopen','fiadd','fiedit','frnew','fredit']);
+const SAFEV=new Set(['kid','patrol','staff','report','audit','act','acct']);
+const snap=()=>JSON.parse(JSON.stringify({tab:S.tab,view:S.view,nsub:S.nsub,ret:S.ret,fday:S.fday,lm:S.lm,aw:S.aw,af:S.af}));
+function goBackState(){const p=S.hist.pop();if(!p)return false;S.tab=p.tab;S.view=p.view;S.nsub=p.nsub;S.ret=p.ret;S.fday=p.fday;S.lm=p.lm;S.aw=p.aw;S.af=p.af;S.form={};S.q='';return true}
+const backBar=()=>S.hist.length&&ready?`<div style="padding:10px 16px 0"><button class="b" data-a="goback" style="min-height:38px;padding:0 16px">رجوع ›</button></div>`:'';
 const ADMIN_ONLY=new Set(['arch','unarch','delkid','tpl','doimport','addbadge','delbadge','ntnew','ntedit','ntsave','ntpin','ntdel','savename','togrole','toggperm','xl','audit','staff','report','pushsetup','pushrem','pushtest','frnew','fredit','frsave','frdel','fiadd','fiedit','fisave','fidel','fist','frcopy','frnotify','fkpick','fwpick','peopen','pesave','pesv','peadd','perm','peclose','act','awnav','afpick','anot','antog','ansave']);
 const PERM={add:'add',edit:'edit',mark:'att',scarfq:'edit',badge:'edit',addkp:'bonus',delkp:'bonus',addpat:'patrols',delpat:'patrols',pedit:'patrols',psave:'patrols',addpts:'patrols',delpts:'patrols'};
 const needOf=a=>ADMIN_ONLY.has(a)?'admin':PERM[a]||(['save','pick','scarf','ph0'].includes(a)?(S.form.id?'edit':'add'):null);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!A[el.dataset.a])return;const nd=needOf(el.dataset.a);if(nd&&!(nd==='admin'?admin:can(nd))){toast('مفيش عندك صلاحية للحاجة دي');return}
-if(S.view&&S.view.t==='prog'&&S.pdirty&&['tab','nsub','nsubgo','fgo','fdd','lmm','peclose','gotoprog','out','acct'].includes(el.dataset.a)){if(!confirm('فيه بيانات ماتحفظتش. تخرج من غير حفظ؟'))return;S.pdirty=false}
-try{await A[el.dataset.a]({...el.dataset})}catch(x){toast(x.message||'حصل خطأ')}render()});
+if(S.view&&S.view.t==='prog'&&S.pdirty&&['tab','nsub','nsubgo','fgo','fdd','lmm','peclose','gotoprog','out','acct','goback','back'].includes(el.dataset.a)){if(!confirm('فيه بيانات ماتحفظتش. تخرج من غير حفظ؟'))return;S.pdirty=false}
+const act_=el.dataset.a,before=snap();
+try{await A[act_]({...el.dataset})}catch(x){toast(x.message||'حصل خطأ')}
+if(NAVA.has(act_)){const after=snap();if(JSON.stringify(before)!==JSON.stringify(after)&&(!before.view||SAFEV.has(before.view.t))){S.hist.push(before);if(S.hist.length>30)S.hist.shift();history.pushState({h:S.hist.length},'')}}
+render()});
+window.addEventListener('popstate',()=>{if(!ready)return;if(S.view&&S.view.t==='prog'&&S.pdirty){if(!confirm('فيه بيانات ماتحفظتش. تخرج من غير حفظ؟')){history.pushState({h:S.hist.length+1},'');return}S.pdirty=false;S.pe=null}if(goBackState())render()});
 window.addEventListener('beforeunload',e=>{if(S.pdirty&&S.view&&S.view.t==='prog'){e.preventDefault();e.returnValue=''}});
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;if(f.startsWith('pe:')){const[,i,kk]=f.split(':');S.pe.rows[+i][kk]=e.target.value;S.pdirty=true;return}if(f==='peth'){S.pe.theme=e.target.value;S.pdirty=true;return}if(f==='q'){S.q=e.target.value;render()}else S.form[f]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id!=='ph'||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),z=160,m=Math.min(i.width,i.height);c.width=c.height=z;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,z,z);S.form.photo=c.toDataURL('image/jpeg',.7);render()};i.src=r.result};r.readAsDataURL(e.target.files[0])});
